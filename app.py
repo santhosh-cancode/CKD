@@ -229,6 +229,20 @@ def admin_dashboard():
                                patients=patients)
     return redirect(url_for('admin_login'))
 
+# Admin Delete User
+@app.route('/admin/delete_user/<username>', methods=['POST'])
+def delete_user(username):
+    if 'admin' in session:
+        user = Patient.query.filter_by(username=username).first()
+        if user:
+            # Delete related prediction result if any
+            PredictionResult.query.filter_by(patient_username=username).delete()
+            db.session.delete(user)
+            db.session.commit()
+        return redirect(url_for('admin_dashboard'))
+    return redirect(url_for('admin_login'))
+
+
 # Admin Logout
 @app.route('/admin/logout')
 def admin_logout():
